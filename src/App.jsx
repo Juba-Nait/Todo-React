@@ -1,80 +1,60 @@
-import { useState } from "react"
-import './App.css'
+import { useState } from "react";
+import "./App.css";
+import TodoInput from "./components/TodoInput"; // Composant input + bouton
+import TodoList from "./components/TodoList";   // Composant liste des tâches
 
 function App() {
-  // État pour le texte saisi dans l'input
-  const [task, setTask] = useState("")
+  // 📌 États
+  const [task, setTask] = useState("");        // texte saisi dans l'input
+  const [tasks, setTasks] = useState([]);      // liste de toutes les tâches
 
-  // État pour la liste des tâches (maintenant objets avec text + completed)
-  const [tasks, setTasks] = useState([])
-
-  // Ajoute une nouvelle tâche
+  // ➕ Ajouter une tâche
   const addTask = () => {
-    if (task.trim() === "") return // Ignore les tâches vides
+    if (task.trim() === "") return; // ignore si input vide
+    setTasks([...tasks, { text: task, completed: false }]); // nouvelle tâche comme objet
+    setTask(""); // vide l'input après ajout
+  };
 
-    // Chaque tâche est maintenant un objet avec text et completed
-    const newTask = { text: task, completed: false }
-
-    setTasks([...tasks, newTask]) // Ajoute la nouvelle tâche
-    setTask("")                   // Vide l'input
-  }
-
-  // Supprime une tâche par son index
+  // ❌ Supprimer une tâche
   const deleteTask = (indexToDelete) => {
-    setTasks(tasks.filter((_, index) => index !== indexToDelete))
-  }
+    setTasks(tasks.filter((_, index) => index !== indexToDelete));
+  };
 
-  // Permet de cocher/décocher une tâche
+  // ✅ Marquer une tâche comme terminée ou en cours
   const toggleTask = (indexToToggle) => {
     setTasks(
       tasks.map((t, index) =>
         index === indexToToggle ? { ...t, completed: !t.completed } : t
       )
-    )
-  }
+    );
+  };
+
+  // ✏️ Modifier le texte d’une tâche
+  const editTask = (indexToEdit, newText) => {
+    setTasks(
+      tasks.map((t, i) => (i === indexToEdit ? { ...t, text: newText } : t))
+    );
+  };
 
   return (
-    <div style={{ maxWidth: "400px", margin: "auto", textAlign: "center" }}>
-      <h1>Todo App</h1>
+    <div className="app-container">
+      <div className="app-content">
+        <h1>Todo App 🚀</h1>
 
-      {/* Input contrôlé */}
-      <input
-        type="text"
-        value={task}
-        onChange={(e) => setTask(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && addTask()} // Ajout avec Enter
-        style={{ padding: "8px", width: "70%", marginRight: "5px" }}
-      />
+        {/* Input et bouton */}
+        <TodoInput task={task} setTask={setTask} addTask={addTask} />
 
-      <button onClick={addTask} style={{ padding: "5px 10px", cursor: "pointer" }}>
-        Ajouter
-      </button>
-
-      {/* Liste des tâches */}
-      <ul style={{ listStyle: "none", padding: 0, marginTop: "20px" }}>
-        {tasks.map((t, index) => (
-          <li key={index} style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "10px" }}>
-            {/* Checkbox pour marquer la tâche terminée */}
-            <input
-              type="checkbox"
-              checked={t.completed}
-              onChange={() => toggleTask(index)}
-            />
-
-            {/* Texte de la tâche avec style conditionnel si completed */}
-            <span style={{ textDecoration: t.completed ? "line-through" : "none" }}>
-              {t.text}
-            </span>
-
-            {/* Bouton pour supprimer */}
-            <button onClick={() => deleteTask(index)} style={{ cursor: "pointer" }}>
-              Supprimer
-            </button>
-          </li>
-        ))}
-      </ul>
+        {/* Liste des tâches */}
+        <TodoList
+          tasks={tasks}
+          toggleTask={toggleTask}
+          deleteTask={deleteTask}
+          editTask={editTask}
+        />
+      </div>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
+
